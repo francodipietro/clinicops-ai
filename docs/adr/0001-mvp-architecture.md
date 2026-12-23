@@ -1,6 +1,6 @@
 # ADR 0001: Proposed MVP architecture
 
-**Status:** Accepted with specification approval on 2026-12-22; implemented for the local MVP.
+**Status:** Accepted for spec001; the DuckDB runtime-storage choice is superseded by [ADR 0003](0003-postgresql-api-boundary.md) for spec002.
 
 ## Context
 

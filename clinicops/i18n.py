@@ -2,6 +2,13 @@
 
 TEXT = {
     "es": {
+        "invalid_specialty": "La especialidad seleccionada no es válida. Revisá el filtro de especialidades.",
+        "invalid_date_range": "El rango de fechas seleccionado no es válido para estos datos.",
+        "invalid_request": "La solicitud contiene parámetros no válidos. Revisá los filtros seleccionados.",
+        "insufficient_history": "No hay historial suficiente para calcular este pronóstico.",
+        "dataset_not_found": "No se encontró el conjunto sintético seleccionado. Volvé a cargar la página.",
+        "dataset_limit": "Se alcanzó el límite de conjuntos sintéticos guardados. Elegí una semilla ya existente o ajustá el límite local.",
+        "api_error": "No se pudo conectar con la API o la base de datos. Verificá que ambos servicios estén disponibles.",
         "caption": "Demostración independiente · Solo datos sintéticos · Uso local",
         "notice": "Los datos y pronósticos son sintéticos. Las estimaciones no miden el efecto de los recordatorios; el personal decide las acciones y la dotación. Esta demostración no es apta para datos reales de pacientes.",
         "seed": "Semilla de generación sintética",
@@ -88,6 +95,13 @@ TEXT = {
         "synthetic": "Sintético",
     },
     "en": {
+        "invalid_specialty": "The selected specialty is invalid. Check the specialty filter.",
+        "invalid_date_range": "The selected date range is invalid for this dataset.",
+        "invalid_request": "The request contains invalid parameters. Check the selected filters.",
+        "insufficient_history": "There is not enough history for this forecast.",
+        "dataset_not_found": "The selected synthetic dataset was not found. Reload the page.",
+        "dataset_limit": "The retained synthetic dataset limit has been reached. Select an existing seed or adjust the local limit.",
+        "api_error": "The API or database is unavailable. Check that both services are running.",
         "caption": "Independent portfolio demonstration · Synthetic data only · Local use",
         "notice": "The data and forecasts are synthetic. Estimates do not measure reminder effectiveness; staff decide outreach and staffing. This demo is not for real patient data.",
         "seed": "Synthetic generation seed",

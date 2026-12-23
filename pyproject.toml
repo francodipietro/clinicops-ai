@@ -7,7 +7,7 @@ name = "clinicops-ai"
 version = "0.1.0"
 description = "Synthetic-data healthcare operations portfolio demonstration"
 requires-python = ">=3.11"
-dependencies = ["numpy>=2,<3", "pandas>=2,<4", "scikit-learn>=1.5,<2", "duckdb>=1,<2", "streamlit>=1.40,<2"]
+dependencies = ["numpy>=2,<3", "pandas>=2,<4", "scikit-learn>=1.5,<2", "duckdb>=1,<2", "streamlit>=1.40,<2", "fastapi>=0.115,<1", "uvicorn>=0.30,<1", "psycopg[binary]>=3.2,<4", "sqlalchemy>=2,<3", "alembic>=1.13,<2", "httpx>=0.27,<1"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8,<10", "ruff>=0.11,<1", "mypy>=1.10,<2"]

@@ -2,11 +2,11 @@
 
 ## Purpose and current state
 
-ClinicOps AI is an independent healthcare operations portfolio project, initially using synthetic data. It supports operational decisions, not diagnosis or treatment. The initial repository contained a README, Apache 2.0 license and Git configuration. The current local synthetic MVP and tests are under implementation.
+ClinicOps AI is an independent healthcare operations portfolio project, initially using synthetic data. It supports operational decisions, not diagnosis or treatment. The initial repository contained a README, Apache 2.0 license and Git configuration. The repository contains a local synthetic MVP and an automated test suite.
 
 ## Stack and structure
 
-The approved MVP uses Python, pandas, scikit-learn, DuckDB and Streamlit in a local modular monolith. Application modules: `clinicops/`; interface: `app.py`; tests: `tests/`; discovery documents: `docs/discovery/`; specifications: `specs/`. Public documentation, code comments and specifications are in professional English. The interface supports Spanish and English, defaulting to Spanish; commit language: TODO(confirm).
+The application uses Python, pandas, scikit-learn, FastAPI, PostgreSQL and Streamlit in a local modular monolith; DuckDB remains available for legacy synthetic exports. Application modules: `clinicops/`; interface: `app.py`; tests: `tests/`; discovery documents: `docs/discovery/`; specifications: `specs/`. Public documentation, code comments and specifications are in professional English. The interface supports Spanish and English, defaulting to Spanish; commit language: TODO(confirm).
 
 ## SDD conventions
 
@@ -14,7 +14,7 @@ The SDD skill defaults apply: `specs/README.md` is the index, `specs/_template.m
 
 ## Commands
 
-For the initial Python components: create an environment with `python3 -m venv .venv`, install development tools with `.venv/bin/pip install -e ".[dev]"`, run tests with `.venv/bin/pytest -q`, lint with `.venv/bin/ruff check clinicops tests`, format with `.venv/bin/ruff format clinicops app.py tests`, and type-check with `.venv/bin/mypy clinicops --ignore-missing-imports`. Generate the demonstration with `.venv/bin/python -m clinicops --output demo-output --seed 42`; run the local interface with `.venv/bin/streamlit run app.py --server.address 127.0.0.1`. Migration and build commands: TODO(confirm as needed).
+For the Python components: create an environment with `python3 -m venv .venv`, install development tools with `.venv/bin/pip install -e ".[dev]"`, run tests with `.venv/bin/pytest -q`, lint with `.venv/bin/ruff check clinicops app.py tests migrations`, format with `.venv/bin/ruff format clinicops app.py tests migrations`, and type-check with `.venv/bin/mypy clinicops --ignore-missing-imports`. Generate the demonstration with `.venv/bin/python -m clinicops --output demo-output --seed 42`; start PostgreSQL with `docker compose up -d postgres`, apply migrations with `.venv/bin/alembic upgrade head`, run the API with `.venv/bin/uvicorn clinicops.api:app --host 127.0.0.1 --port 8000`, and run the local interface with `.venv/bin/streamlit run app.py --server.address 127.0.0.1`. Integration tests require Docker and a separate disposable database container. See `docs/design/postgres-operations.md` for recovery. Build commands: TODO(confirm as needed).
 
 ## Reading map
 
