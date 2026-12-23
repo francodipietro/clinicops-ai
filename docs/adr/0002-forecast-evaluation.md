@@ -1,0 +1,15 @@
+# ADR 0002: Proposed aggregate no-show forecasting evaluation
+
+**Status:** Accepted with specification approval on 2026-12-22; implemented for the local MVP.
+
+## Decision
+
+Construct daily specialty-level examples from the frozen noon snapshot. The target is the count of bookings in that snapshot that ultimately become no-shows; later cancellations and reschedules are separate outcomes and remain in the population. Use only features known by the cutoff. Compare a smoothed historical specialty no-show rate multiplied by eligible bookings with a regularized Poisson count model using eligible booked count and cutoff-available calendar/specialty features. Clip predictions to the interval from zero to the eligible count. Select the alternative only if its mean absolute count error improves on the baseline in the calibration period; otherwise use the baseline. Report both on the untouched final test without using that test to choose the model.
+
+Generate 18 complete months of synthetic history. In chronological order use the first 12 months for fitting, the next three for calibration and selection, and the final three as an untouched test period. During evaluation, each forecast uses only information available at its cutoff; no outcome from the final test period is used for fitting, calibration or selection. Report test counts of specialty-days and bookings, mean absolute error in no-show counts, signed error, baseline comparison, and interval coverage and average width. Report separately the realized counts of post-cutoff cancellations and reschedules. The held-out period is an evaluation, not evidence of real-world effectiveness.
+
+For a nominal 80% prediction interval, take the empirical 10th and 90th percentiles of signed daily count residuals on the calibration period, add them to the point forecast and clip to [0, eligible bookings]. Fit residuals separately by specialty; if fewer than 30 eligible calibration specialty-days exist, withhold the interval and mark insufficient data instead of asserting reliability. This is an empirical interval with no guaranteed coverage; test-period coverage and sample sizes must be displayed. Point forecasts require at least 30 eligible historical specialty-days in the training period; otherwise show an insufficient-history state. One specialty-day is eligible if the noon snapshot has at least one active booking and all its eventual statuses are resolved. Thresholds are conservative demo conventions, not statistically validated guarantees.
+
+## Alternatives
+
+An all-center baseline can hide specialty differences; a rolling specialty rate is interpretable. Complex models, individual risk ranking and learned causal outreach effects are not justified. Parametric intervals could underestimate correlated variation, while bootstrap or conformal variants would need further design; empirical residual intervals provide a transparent starting point but can miscover under drift and sparse data. Evaluation must expose that limitation. Retraining and operational monitoring for real use are outside this synthetic demo.
