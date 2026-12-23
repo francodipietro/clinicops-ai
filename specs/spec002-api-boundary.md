@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| **Status** | Implemented, locally accepted by owner on 2026-12-23; awaiting closure — approved 2026-12-23 |
+| **Status** | Done (2026-12-23) — implemented in 3244be9, merged in 71042f1 |
 | **Date** | 2026-12-23 |
 | **Branch** | `spec/002-api-boundary` |
 | **Depends on** | spec001 — done (2026-12-23); integrated and pushed to main |
@@ -59,15 +59,15 @@ A PostgreSQL server adds setup, schema and operational overhead compared with an
 
 | Requirement | Tasks | Test/evidence | Commit |
 | --- | --- | --- | --- |
-| R1 | T1, T2, T3, T5 | `test_api_contract_and_provenance` | — |
-| R2 | T1, T3, T5 | `test_api_domain_equivalence_seed42` | — |
-| R3 | T4, T5 | `test_dashboard_uses_api_only`, `test_dashboard_api_unavailable`, `test_localized_labels_are_normalized_before_api_request`, `test_api_dashboard_local_workflow`, `test_health_requires_current_schema` | — |
-| R4 | T4, T5 | `test_dashboard_equivalent_user_flows`, `test_browser_language_event_keeps_specialty_selection`, `test_localized_labels_are_normalized_before_api_request` | — |
-| R5 | T1, T2, T3, T5 | `test_api_invalid_and_bounded_inputs`, `test_api_dataset_quota_error_is_structured` | — |
-| R6 | T5, T6 | `test_api_dashboard_local_workflow`, `test_health_requires_current_schema` | — |
-| R7 | T5, T6 | `test_postgres_persistence_and_provenance`, `test_api_restart_preserves_dataset`, `test_concurrent_api_creates_one_dataset`, `test_dataset_identity_covers_configuration_and_generator_version` | — |
-| R8 | T5, T6 | `test_postgres_atomic_load_and_integrity` | — |
-| R9 | T5, T6 | `test_postgres_migrations_and_recovery`, `test_health_requires_current_schema` | — |
+| R1 | T1, T2, T3, T5 | `test_api_contract_and_provenance` | 3244be9 |
+| R2 | T1, T3, T5 | `test_api_domain_equivalence_seed42` | 3244be9 |
+| R3 | T4, T5 | `test_dashboard_uses_api_only`, `test_dashboard_api_unavailable`, `test_localized_labels_are_normalized_before_api_request`, `test_api_dashboard_local_workflow`, `test_health_requires_current_schema` | 3244be9 |
+| R4 | T4, T5 | `test_dashboard_equivalent_user_flows`, `test_browser_language_event_keeps_specialty_selection`, `test_localized_labels_are_normalized_before_api_request` | 3244be9 |
+| R5 | T1, T2, T3, T5 | `test_api_invalid_and_bounded_inputs`, `test_api_dataset_quota_error_is_structured` | 3244be9 |
+| R6 | T5, T6 | `test_api_dashboard_local_workflow`, `test_health_requires_current_schema` | 3244be9 |
+| R7 | T5, T6 | `test_postgres_persistence_and_provenance`, `test_api_restart_preserves_dataset`, `test_concurrent_api_creates_one_dataset`, `test_dataset_identity_covers_configuration_and_generator_version` | 3244be9 |
+| R8 | T5, T6 | `test_postgres_atomic_load_and_integrity` | 3244be9 |
+| R9 | T5, T6 | `test_postgres_migrations_and_recovery`, `test_health_requires_current_schema` | 3244be9 |
 
 ## Verification evidence
 
@@ -91,7 +91,7 @@ No TypeScript frontend, ECharts charts, real data or external deployment is incl
 
 - **2026-12-23 — Language-switch regression:** R3 and R4 were violated when Streamlit submitted translated specialty labels after a language change; the API correctly returned 422, but the dashboard incorrectly reported a connection failure. Normalize selected labels to stable API identifiers, retain selections, distinguish validation errors from connection failures and verify the browser-equivalent widget event.
 
-- **Q1 — Resolved by owner:** Use two specifications: first API and calculation equivalence, then the TypeScript frontend and animated ECharts. spec001 was integrated and pushed to main on 2026-12-23; spec002 remains uncommitted.
+- **Q1 — Resolved by owner:** Use two specifications: first API and calculation equivalence, then the TypeScript frontend and animated ECharts. spec001 was integrated and pushed to main on 2026-12-23; spec002 was implemented in 3244be9 and merged locally in 71042f1.
 - **Q2 — Resolved:** The owner approved the proposed API contract, dataset quota and error behavior on 2026-12-23.
 
 - **Q3 — Resolved for spec002:** Persist and reuse each synthetic dataset, identifying it by seed, normalized configuration and generator version. PostgreSQL is the sole primary runtime database; preserve existing DuckDB/JSON exports as legacy artifacts. Future removal is outside this spec.

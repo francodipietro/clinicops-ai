@@ -5,4 +5,4 @@ Statuses follow the SDD workflow: Draft → Approved → In implementation → I
 | Spec | Title | Status | Depends on | Branch | Commit |
 | --- | --- | --- | --- | --- | --- |
 | [spec001](spec001-appointment-attendance-capacity.md) | Appointment attendance and specialty capacity MVP | Done (2026-12-23) | None | `spec/001-appointment-attendance-capacity` | 44e23f9; merge f702ad9 |
-| [spec002](spec002-api-boundary.md) | PostgreSQL and API boundary for the existing operations dashboard | Implemented, owner accepted; awaiting closure | spec001 (done) | `spec/002-api-boundary` | — |
+| [spec002](spec002-api-boundary.md) | PostgreSQL and API boundary for the existing operations dashboard | Done (2026-12-23) | spec001 (done) | `spec/002-api-boundary` | 3244be9; merge 71042f1 |

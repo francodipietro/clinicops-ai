@@ -1,6 +1,6 @@
 # spec002 proposed API and persistence contract
 
-**Status:** Approved on 2026-12-23; implemented and locally reviewed by the owner; closure pending. All datasets are synthetic. The backend is local-only and unauthenticated in this increment; this is not a production or real-data deployment model.
+**Status:** Approved on 2026-12-23; implemented, locally reviewed and closed on 2026-12-23. All datasets are synthetic. The backend is local-only and unauthenticated in this increment; this is not a production or real-data deployment model.
 
 ## Reproducibility baseline
 
