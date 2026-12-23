@@ -1,0 +1,18 @@
+# Architecture
+
+ClinicOps AI is a local, synthetic-only outpatient operations demonstration. It does not provide clinical decisions and does not claim real-world deployment readiness.
+
+```mermaid
+flowchart LR
+    UI[Streamlit dashboard] -->|HTTP JSON| API[FastAPI API]
+    API --> SERVICES[Generation, validation, analytics, forecasting]
+    SERVICES --> PG[(PostgreSQL synthetic datasets)]
+    CLI[Legacy reproducibility CLI] --> SERVICES
+    CLI --> EXPORT[DuckDB, JSON and CSV exports]
+```
+
+The temporary dashboard requests operational data through versioned API routes. PostgreSQL stores the normalized configuration, generator version and seed for each immutable synthetic dataset, with sessions and appointments linked to the dataset; appointment rows reference sessions and rescheduled appointments. Analytical calculations and model evaluation use the existing Python services. The CLI may call domain services directly to generate the legacy exports and is not a source for API runtime data.
+
+The API exposes dataset creation/reuse, metadata, daily metrics, forecasts and evaluation. It validates parameters, bounds dataset creation, returns null for unavailable values and does not expose patient identifiers or arbitrary SQL. The localhost development setup is unauthenticated; access control and real data require a separate approved initiative. See [the API contract](design/spec002-api-contract.md), [database operations](design/postgres-operations.md), [synthetic data](design/synthetic-data.md) and [model evaluation](design/model-evaluation.md).
+
+The planned TypeScript/ECharts frontend and laboratory processes are not part of spec002.
