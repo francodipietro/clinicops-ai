@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| **Status** | Implemented, locally reviewed by owner on 2026-12-23; awaiting closure — approved 2026-12-22 |
+| **Status** | Done (2026-12-23) — implemented in 44e23f9, merged in f702ad9 |
 | **Date** | 2026-12-22 |
 | **Branch** | `spec/001-appointment-attendance-capacity` |
 | **Depends on** | None |
@@ -71,19 +71,19 @@ Synthetic regularities can overstate accuracy: use noisy processes, explicit fea
 
 | Requirement | Tasks | Test/evidence | Commit |
 | --- | --- | --- | --- |
-| R1 | T1, T2, T3, T7 | `test_seeded_generation_reproduces_records_and_metadata`, `test_reproducible_demo_workflow` | — |
-| R2 | T1, T2, T3, T7 | `test_dataset_integrity_and_invalid_records` | — |
-| R3 | T2, T3, T6, T7 | `test_seeded_generation_reproduces_records_and_metadata`, `test_reproducible_demo_workflow` | — |
-| R4 | T1, T2, T4, T6, T7 | `test_attendance_and_capacity_hand_calculated`, `test_unresolved_outcome_is_not_in_historical_rate_denominator` | — |
-| R5 | T1, T2, T4, T6, T7 | `test_attendance_and_capacity_hand_calculated`, `test_capacity_zero_has_unavailable_utilization` | — |
-| R6 | T1, T2, T5, T6, T7 | `test_forecast_aggregate_and_interval` | — |
-| R7 | T2, T5, T7 | `test_noon_snapshot_freezes_bookings_and_excludes_future_outcome`, `test_future_forecast_excludes_unknown_and_later_outcomes` | — |
-| R8 | T1, T2, T5, T7 | `test_temporal_evaluation_and_baseline` | — |
-| R9 | T1, T6, T7 | `test_planning_view_labels_and_empty_states` | — |
-| R10 | T7, T8 | `test_reproducible_demo_workflow` | — |
-| R11 | T2, T3, T6, T7 | `test_dataset_integrity_and_invalid_records`, `test_planning_view_labels_and_empty_states` | — |
-| R12 | T9 | `test_interface_language_switch` | — |
-| R13 | T9 | `test_default_light_theme` | — |
+| R1 | T1, T2, T3, T7 | `test_seeded_generation_reproduces_records_and_metadata`, `test_reproducible_demo_workflow` | 44e23f9 |
+| R2 | T1, T2, T3, T7 | `test_dataset_integrity_and_invalid_records` | 44e23f9 |
+| R3 | T2, T3, T6, T7 | `test_seeded_generation_reproduces_records_and_metadata`, `test_reproducible_demo_workflow` | 44e23f9 |
+| R4 | T1, T2, T4, T6, T7 | `test_attendance_and_capacity_hand_calculated`, `test_unresolved_outcome_is_not_in_historical_rate_denominator` | 44e23f9 |
+| R5 | T1, T2, T4, T6, T7 | `test_attendance_and_capacity_hand_calculated`, `test_capacity_zero_has_unavailable_utilization` | 44e23f9 |
+| R6 | T1, T2, T5, T6, T7 | `test_forecast_aggregate_and_interval` | 44e23f9 |
+| R7 | T2, T5, T7 | `test_noon_snapshot_freezes_bookings_and_excludes_future_outcome`, `test_future_forecast_excludes_unknown_and_later_outcomes` | 44e23f9 |
+| R8 | T1, T2, T5, T7 | `test_temporal_evaluation_and_baseline` | 44e23f9 |
+| R9 | T1, T6, T7 | `test_planning_view_labels_and_empty_states` | 44e23f9 |
+| R10 | T7, T8 | `test_reproducible_demo_workflow` | 44e23f9 |
+| R11 | T2, T3, T6, T7 | `test_dataset_integrity_and_invalid_records`, `test_planning_view_labels_and_empty_states` | 44e23f9 |
+| R12 | T9 | `test_interface_language_switch` | 44e23f9 |
+| R13 | T9 | `test_default_light_theme` | 44e23f9 |
 
 ## Verification evidence
 
@@ -100,11 +100,11 @@ Verification of the language and light-theme amendment on 2026-12-23: `.venv/bin
 
 Pre-closure checks on 2026-12-23: `.venv/bin/pytest -q` reported **22 passed in 10.16s**; Ruff lint and format checks passed; mypy reported **no issues in 7 source files**. The SDD validator reported the known non-blocking English-header warning.
 
-The default interface demonstrates synthetic forecasts retrospectively, with a simulated forecast cutoff. It is unauthenticated and local-only; it does not ingest current real-world appointments. No real-world model performance or business impact was measured. The owner reviewed the MVP on 2026-12-23 and accepted it as a good starting point. Closure and any commit or integration remain pending explicit authorization.
+The default interface demonstrates synthetic forecasts retrospectively, with a simulated forecast cutoff. It is unauthenticated and local-only; it does not ingest current real-world appointments. No real-world model performance or business impact was measured. The owner reviewed the MVP on 2026-12-23 and accepted it as a good starting point. The owner authorized commit and closure on 2026-12-23; no push or deployment was authorized.
 
 ## Amendments and open questions
 
-- **2026-12-23 — Owner review:** The owner reviewed the MVP and accepted it as a good starting point. This is local review, not authorization to commit, merge, push or deploy.
+- **2026-12-23 — Owner review:** The owner reviewed the MVP and accepted it as a good starting point. The owner subsequently authorized commit and closure; no push or deployment was authorized.
 
 - **2026-12-23 — Owner-requested amendment:** Make the interface switchable between Spanish and English with a top control, Spanish as the initial language, and a light default theme. The owner explicitly requested this change; public documentation and technical artifacts remain in professional English. Added R12, R13 and T9.
 

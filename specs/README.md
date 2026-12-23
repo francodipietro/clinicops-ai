@@ -4,4 +4,4 @@ Statuses follow the SDD workflow: Draft → Approved → In implementation → I
 
 | Spec | Title | Status | Depends on | Branch | Commit |
 | --- | --- | --- | --- | --- | --- |
-| [spec001](spec001-appointment-attendance-capacity.md) | Appointment attendance and specialty capacity MVP | Implemented, owner reviewed; awaiting closure | None | `spec/001-appointment-attendance-capacity` | — |
+| [spec001](spec001-appointment-attendance-capacity.md) | Appointment attendance and specialty capacity MVP | Done (2026-12-23) | None | `spec/001-appointment-attendance-capacity` | 44e23f9; merge f702ad9 |
