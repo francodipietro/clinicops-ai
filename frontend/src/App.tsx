@@ -36,10 +36,18 @@ const Chart = lazy(() =>
 );
 import { messages, type Language } from "./i18n";
 import { resolveLanguage } from "./preferences";
+import { Laboratory } from "./Laboratory";
 
-type View = "overview" | "planning" | "evaluation" | "assumptions";
+type View =
+  "overview" | "planning" | "evaluation" | "assumptions" | "laboratory";
 type ErrorCode = keyof typeof messages.es;
-const views: View[] = ["overview", "planning", "evaluation", "assumptions"];
+const views: View[] = [
+  "overview",
+  "planning",
+  "evaluation",
+  "assumptions",
+  "laboratory",
+];
 const initialLanguage = (): Language =>
   resolveLanguage(
     import.meta.env.VITE_DEFAULT_LANGUAGE,
@@ -452,6 +460,7 @@ export function App() {
     t.planningNav,
     t.evaluationNav,
     t.assumptionsNav,
+    lang === "es" ? "Laboratorio" : "Laboratory",
   ];
   const pageTitle =
     view === "overview"
@@ -460,7 +469,11 @@ export function App() {
         ? t.planningTitle
         : view === "evaluation"
           ? t.evalTitle
-          : t.assumptionsTitle;
+          : view === "assumptions"
+            ? t.assumptionsTitle
+            : lang === "es"
+              ? "Espera en laboratorio"
+              : "Laboratory waiting";
   const pageSubtitle =
     view === "overview"
       ? t.subtitle
@@ -468,7 +481,11 @@ export function App() {
         ? t.planningSub
         : view === "evaluation"
           ? t.evalSub
-          : t.assumptionsSub;
+          : view === "assumptions"
+            ? t.assumptionsSub
+            : lang === "es"
+              ? "Comparación de escenarios sintéticos."
+              : "Synthetic scenario comparison.";
 
   return (
     <div className="app-shell">
@@ -502,6 +519,7 @@ export function App() {
                 CalendarDays,
                 Activity,
                 CircleHelp,
+                FlaskConical,
               ][i];
               return (
                 <button
@@ -555,9 +573,14 @@ export function App() {
                 <p>{t.notice}</p>
               </div>
             </div>
-            <div className="workspace">
+            <div
+              className={
+                view === "laboratory" ? "workspace lab-workspace" : "workspace"
+              }
+            >
               <div className="workspace-content">
-                {errorText && (
+                {view === "laboratory" && <Laboratory lang={lang} />}
+                {view !== "laboratory" && errorText && (
                   <div className="alert" role="alert">
                     <span>{errorText}</span>
                     <button onClick={() => setRevision((n) => n + 1)}>
@@ -565,12 +588,12 @@ export function App() {
                     </button>
                   </div>
                 )}
-                {loading && !errorText && (
+                {view !== "laboratory" && loading && !errorText && (
                   <div className="loading" role="status">
                     {t.loading}
                   </div>
                 )}
-                {!loading && dataset && (
+                {view !== "laboratory" && !loading && dataset && (
                   <>
                     {view === "overview" && (
                       <>
@@ -806,131 +829,136 @@ export function App() {
                   </>
                 )}
               </div>
-              <aside className="filters" aria-label={t.filters}>
-                <div className="filters-head">
-                  <div>
-                    <div className="eyebrow">{t.filters}</div>
-                    <h2>{t.filterCaption}</h2>
+              {view !== "laboratory" && (
+                <aside className="filters" aria-label={t.filters}>
+                  <div className="filters-head">
+                    <div>
+                      <div className="eyebrow">{t.filters}</div>
+                      <h2>{t.filterCaption}</h2>
+                    </div>
+                    <SlidersHorizontal size={17} />
                   </div>
-                  <SlidersHorizontal size={17} />
-                </div>
-                <form className="filter-group" onSubmit={applySeed}>
-                  <label htmlFor="seed">{t.seed}</label>
-                  <div className="seed-control">
-                    <input
-                      id="seed"
-                      type="number"
-                      min="0"
-                      max="2147483647"
-                      step="1"
-                      value={seedDraft}
-                      onChange={(e) => setSeedDraft(e.target.value)}
-                    />
-                    <button type="submit">{t.apply}</button>
-                  </div>
-                  {seedError && (
-                    <span className="field-error" role="alert">
-                      {t.invalidSeed}
-                    </span>
-                  )}
-                </form>
-                <fieldset className="filter-group specialties">
-                  <legend>{t.specialties}</legend>
-                  <p className="specialty-help">{t.specialtyHelp}</p>
-                  <button
-                    type="button"
-                    className="specialty-all"
-                    disabled={
-                      !dataset || selected.length === dataset.specialties.length
-                    }
-                    onClick={() => {
-                      if (!dataset) return;
-                      setMetrics(null);
-                      setForecast(null);
-                      setSelected(dataset.specialties);
-                    }}
-                  >
-                    {t.allSpecialties}
-                  </button>
-                  {dataset?.specialties.map((item) => (
-                    <div className="specialty-row" key={item}>
-                      <label className="check-row">
-                        <input
-                          type="checkbox"
-                          checked={selected.includes(item)}
-                          onChange={(e) => {
+                  <form className="filter-group" onSubmit={applySeed}>
+                    <label htmlFor="seed">{t.seed}</label>
+                    <div className="seed-control">
+                      <input
+                        id="seed"
+                        type="number"
+                        min="0"
+                        max="2147483647"
+                        step="1"
+                        value={seedDraft}
+                        onChange={(e) => setSeedDraft(e.target.value)}
+                      />
+                      <button type="submit">{t.apply}</button>
+                    </div>
+                    {seedError && (
+                      <span className="field-error" role="alert">
+                        {t.invalidSeed}
+                      </span>
+                    )}
+                  </form>
+                  <fieldset className="filter-group specialties">
+                    <legend>{t.specialties}</legend>
+                    <p className="specialty-help">{t.specialtyHelp}</p>
+                    <button
+                      type="button"
+                      className="specialty-all"
+                      disabled={
+                        !dataset ||
+                        selected.length === dataset.specialties.length
+                      }
+                      onClick={() => {
+                        if (!dataset) return;
+                        setMetrics(null);
+                        setForecast(null);
+                        setSelected(dataset.specialties);
+                      }}
+                    >
+                      {t.allSpecialties}
+                    </button>
+                    {dataset?.specialties.map((item) => (
+                      <div className="specialty-row" key={item}>
+                        <label className="check-row">
+                          <input
+                            type="checkbox"
+                            checked={selected.includes(item)}
+                            onChange={(e) => {
+                              setMetrics(null);
+                              setForecast(null);
+                              setSelected((old) =>
+                                e.target.checked
+                                  ? [...old, item]
+                                  : old.filter((value) => value !== item),
+                              );
+                            }}
+                          />
+                          <span>{t.specialtiesMap[item] || item}</span>
+                        </label>
+                        <button
+                          type="button"
+                          className="specialty-only"
+                          aria-label={`${t.onlySpecialty} ${t.specialtiesMap[item] || item}`}
+                          disabled={
+                            selected.length === 1 && selected[0] === item
+                          }
+                          onClick={() => {
                             setMetrics(null);
                             setForecast(null);
-                            setSelected((old) =>
-                              e.target.checked
-                                ? [...old, item]
-                                : old.filter((value) => value !== item),
-                            );
+                            setSelected([item]);
                           }}
-                        />
-                        <span>{t.specialtiesMap[item] || item}</span>
-                      </label>
-                      <button
-                        type="button"
-                        className="specialty-only"
-                        aria-label={`${t.onlySpecialty} ${t.specialtiesMap[item] || item}`}
-                        disabled={selected.length === 1 && selected[0] === item}
-                        onClick={() => {
-                          setMetrics(null);
-                          setForecast(null);
-                          setSelected([item]);
-                        }}
-                      >
-                        {t.only}
-                      </button>
-                    </div>
-                  ))}
-                </fieldset>
-                <div className="filter-group dates">
-                  <div className="filter-title">{t.period}</div>
-                  <label htmlFor="start-date">{t.from}</label>
-                  <input
-                    id="start-date"
-                    type="date"
-                    value={start}
-                    min={dataset?.start_date}
-                    max={dataset?.end_date}
-                    onChange={(e) => {
-                      setMetrics(null);
-                      setStart(e.target.value);
-                    }}
-                  />
-                  <label htmlFor="end-date">{t.to}</label>
-                  <input
-                    id="end-date"
-                    type="date"
-                    value={end}
-                    min={dataset?.start_date}
-                    max={dataset?.end_date}
-                    onChange={(e) => {
-                      setMetrics(null);
-                      setEnd(e.target.value);
-                    }}
-                  />
-                  {dataset && !validDates && (
-                    <span className="field-error" role="alert">
-                      {t.invalidDates}
-                    </span>
-                  )}
-                </div>
-                <div className="filter-source">
-                  <Database size={15} />
-                  <div>
-                    <span>{t.source}</span>
-                    <strong>{t.sourceText}</strong>
-                    {dataset && (
-                      <small>
-                        {t.generator} {dataset.dataset.generator_version}
-                      </small>
+                        >
+                          {t.only}
+                        </button>
+                      </div>
+                    ))}
+                  </fieldset>
+                  <div className="filter-group dates">
+                    <div className="filter-title">{t.period}</div>
+                    <label htmlFor="start-date">{t.from}</label>
+                    <input
+                      id="start-date"
+                      type="date"
+                      value={start}
+                      min={dataset?.start_date}
+                      max={dataset?.end_date}
+                      onChange={(e) => {
+                        setMetrics(null);
+                        setStart(e.target.value);
+                      }}
+                    />
+                    <label htmlFor="end-date">{t.to}</label>
+                    <input
+                      id="end-date"
+                      type="date"
+                      value={end}
+                      min={dataset?.start_date}
+                      max={dataset?.end_date}
+                      onChange={(e) => {
+                        setMetrics(null);
+                        setEnd(e.target.value);
+                      }}
+                    />
+                    {dataset && !validDates && (
+                      <span className="field-error" role="alert">
+                        {t.invalidDates}
+                      </span>
                     )}
                   </div>
-                </div>
-              </aside>
+                  <div className="filter-source">
+                    <Database size={15} />
+                    <div>
+                      <span>{t.source}</span>
+                      <strong>{t.sourceText}</strong>
+                      {dataset && (
+                        <small>
+                          {t.generator} {dataset.dataset.generator_version}
+                        </small>
+                      )}
+                    </div>
+                  </div>
+                </aside>
+              )}
             </div>
             <footer className="footer">
               <span>

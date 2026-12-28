@@ -16,6 +16,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from clinicops.analytics import daily_metrics
 from clinicops.forecast import evaluate, forecast_for_date
+from clinicops.laboratory import LabConfig, compare
 from clinicops.store import DatasetLimitReached, connect, create_or_reuse, read_dataset
 from clinicops.synthetic import SPECIALTIES, TIMEZONE
 
@@ -60,6 +61,16 @@ app.add_middleware(
 class SeedRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     seed: StrictInt = Field(ge=0, le=2147483647)
+
+
+class LaboratoryRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    seed: StrictInt = Field(default=42, ge=0, le=2147483647)
+    start_date: date = Field(default=date(2025, 4, 1), ge=date(1900, 1, 29), le=date(2099, 12, 1))
+    days: StrictInt = Field(default=30, ge=1, le=30)
+    replications: StrictInt = Field(default=30, ge=1, le=30)
+    qualified: bool = True
+    available: bool = True
 
 
 class GenerationConfiguration(BaseModel):
@@ -298,6 +309,13 @@ def health(request: Request):
         if version is None or version["version_num"] != "0003":
             raise APIProblem(503, "database_unavailable", "The database schema is not ready.")
     return {"status": "ok"}
+
+
+@app.post("/api/v1/laboratory/comparisons")
+def laboratory_comparison(body: LaboratoryRequest, request: Request):
+    """Run a bounded, isolated comparison of synthetic laboratory queues."""
+    _params(request, set())
+    return compare(LabConfig(**body.model_dump()))
 
 
 @app.post(

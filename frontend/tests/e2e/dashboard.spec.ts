@@ -564,3 +564,121 @@ test("unavailable_metrics_and_forecasts", async ({ page }) => {
   await expect(first.locator("td").nth(3)).toHaveText("No disponible");
   await expect(first.locator("td").nth(4)).toHaveText("No disponible");
 });
+
+// spec004:R6 — API parity, language and infeasible scenarios in the laboratory view.
+test("lab_dashboard_parity", async ({ page, request }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Laboratorio", exact: true }).click();
+  await page.getByLabel("Simulaciones", { exact: true }).fill("2");
+  const expected = await (
+    await request.post("/api/v1/laboratory/comparisons", {
+      data: {
+        seed: 42,
+        start_date: "2025-04-01",
+        days: 30,
+        replications: 2,
+        qualified: true,
+        available: true,
+      },
+    })
+  ).json();
+  await page.getByRole("button", { name: "Comparar escenarios" }).click();
+  await expect(
+    page.getByText("Escenario factible según los supuestos modelados"),
+  ).toBeVisible();
+  await expect(page.locator("#lab-details + p strong")).toHaveText(
+    `${expected.window_start}–${expected.window_end}`,
+  );
+  const row = page
+    .getByRole("row")
+    .filter({ hasText: "Espera mediana con turno" });
+  await expect(row.locator("td").nth(0)).toContainText(
+    count(expected.metrics.appointments_median.baseline.mean),
+  );
+  await expect(page.locator(".lab-insight-card").nth(1)).toContainText(
+    count(Math.abs(expected.metrics.appointments_median.difference.mean)),
+  );
+  await expect(page.locator(".lab-insight-card").nth(3)).toContainText(
+    count(expected.metrics.administrative_hours_lost.alternative.mean),
+  );
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await page.getByLabel("Disponible durante las dos horas").uncheck();
+  await expect(
+    page.getByRole("heading", { name: "Resultados por período" }),
+  ).toHaveCount(0);
+  await page.getByRole("button", { name: "Comparar escenarios" }).click();
+  await expect(
+    page.getByText("Escenario no factible", { exact: false }),
+  ).toBeVisible();
+  await expect(page.locator(".lab-insight-card").nth(0)).toContainText(
+    "No factible",
+  );
+  await expect(page.locator(".lab-insight-card").nth(3)).toContainText(
+    "No disponible",
+  );
+  await expect(
+    page
+      .getByRole("row")
+      .filter({ hasText: "Espera mediana con turno" })
+      .locator("td")
+      .nth(1),
+  ).toHaveText("No disponible");
+  await page.getByRole("button", { name: "Configuración" }).click();
+  await page.getByRole("menuitemradio", { name: "English" }).click();
+  await expect(
+    page.getByText("Scenario infeasible", { exact: false }),
+  ).toBeVisible();
+});
+
+// spec004:A1–A4 — Concise summary uses API data and clears stale results.
+test("lab_decision_summary", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 850 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Laboratorio", exact: true }).click();
+  await page.getByLabel("Simulaciones", { exact: true }).fill("2");
+  let mode: "signed" | "empty" | "error" = "signed";
+  await page.route("**/api/v1/laboratory/comparisons", async (route) => {
+    if (mode === "error") {
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      return route.abort();
+    }
+    const original = await route.fetch();
+    const data = await original.json();
+    data.metrics.appointments_median.difference.mean =
+      mode === "signed" ? -3.5 : 0;
+    data.metrics.walkins_median.difference.mean =
+      mode === "signed" ? 2.5 : null;
+    data.metrics.administrative_hours_lost.alternative.mean =
+      mode === "signed" ? 12 : null;
+    return route.fulfill({ response: original, json: data });
+  });
+  await page.getByRole("button", { name: "Comparar escenarios" }).click();
+  const cards = page.locator(".lab-insight-card");
+  await expect(cards).toHaveCount(4);
+  await expect(cards.nth(1)).toContainText("3,5 min");
+  await expect(cards.nth(1)).toContainText("Menor espera mediana");
+  await expect(cards.nth(2)).toContainText("2,5 min");
+  await expect(cards.nth(2)).toContainText("Mayor espera mediana");
+  await expect(cards.nth(3)).toContainText("12");
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  mode = "empty";
+  await page.getByRole("button", { name: "Comparar escenarios" }).click();
+  await expect(cards.nth(1)).toContainText("Espera mediana sin cambios");
+  await expect(cards.nth(2)).toContainText("No disponible");
+  await expect(cards.nth(3)).toContainText("No disponible");
+  await page.getByRole("button", { name: "Configuración" }).click();
+  await page.getByRole("menuitemradio", { name: "English" }).click();
+  await expect(cards.nth(1)).toContainText("No change in median wait");
+  await expect(cards.nth(2)).toContainText("Unavailable");
+  mode = "error";
+  await page.getByRole("button", { name: "Compare scenarios" }).click();
+  await expect(cards).toHaveCount(0);
+  await expect(page.getByRole("status")).toContainText("Simulating");
+  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(cards).toHaveCount(0);
+});
