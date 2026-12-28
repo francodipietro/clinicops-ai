@@ -8,7 +8,7 @@ Outpatient managers may need to understand appointment attendance and available 
 
 The MVP generates reproducible synthetic schedules, room assignments, appointment bookings and eventual outcomes. Deterministic calculations form noon-snapshot cohorts, report attendance and booked utilization, and produce aggregate specialty-day features. A local dashboard presents historical outcomes alongside retrospective one-day-ahead forecasts and their uncertainty. Users decide staffing; the project does not estimate the effect of reminders or make clinical decisions.
 
-A Python modular monolith separates generation and validation, analytical calculations, forecasting and presentation. PostgreSQL stores synthetic operational datasets, FastAPI supplies the interface, and Streamlit provides the temporary local dashboard. DuckDB remains available for legacy reproducibility exports. Architecture and modeling alternatives are documented in the ADRs. A historical-rate baseline is compared against a regularized count model on chronological periods, and selection uses calibration rather than the final test set.
+A Python modular monolith separates generation and validation, analytical calculations, forecasting and presentation. PostgreSQL stores synthetic operational datasets, FastAPI supplies a React/TypeScript dashboard, and Apache ECharts renders the historical series; Streamlit remains a rollback option. DuckDB remains available for legacy reproducibility exports. Architecture and modeling alternatives are documented in the ADRs. A historical-rate baseline is compared against a regularized count model on chronological periods, and selection uses calibration rather than the final test set.
 
 ## Demonstrated findings
 

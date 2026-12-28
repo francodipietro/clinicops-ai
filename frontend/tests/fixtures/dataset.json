@@ -1,0 +1,25 @@
+{
+  "dataset": {
+    "dataset_id": "33c0c93c-951a-54a1-ada1-4d7627dcb280",
+    "origin": "synthetic",
+    "generator_version": "0.2.0",
+    "config": {
+      "start_date": "2024-01-01",
+      "end_date": "2025-06-30",
+      "seed": 42,
+      "booking_probability": 0.72,
+      "no_show_probability": 0.12,
+      "cancellation_probability": 0.08,
+      "absence_probability": 0.03,
+      "reschedule_probability": 0.03
+    }
+  },
+  "specialties": [
+    "General medicine",
+    "Cardiology",
+    "Dermatology",
+    "Pediatrics"
+  ],
+  "start_date": "2024-01-01",
+  "end_date": "2025-06-30"
+}
