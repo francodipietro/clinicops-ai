@@ -29,6 +29,8 @@ The default development URL is `postgresql://clinicops:clinicops_local_only@127.
 
 The previous `python -m clinicops --output demo-output --seed 42` command remains available as a legacy reproducibility export to DuckDB, JSON and CSV; it is not the API's runtime database. No existing exports are deleted. See [database setup and recovery](docs/design/postgres-operations.md).
 
+The **Laboratory** view compares synthetic collection waits with and without a two-hour position staffed by a reassigned administrative employee. Summary cards show the modeled feasibility, mean change in median wait for each arrival group and administrative hours lost; detailed results include variability, staff overtime and assumptions. The comparison uses the API and does not persist laboratory scenarios. See the [laboratory methodology](docs/design/laboratory-methodology.md) for queue rules, fictional distributions, reproducibility and limitations.
+
 ```bash
 .venv/bin/pytest -q
 .venv/bin/ruff check clinicops app.py tests migrations
@@ -59,4 +61,4 @@ Read the [synthetic dataset and dictionary](docs/design/synthetic-data.md), [eva
 
 ## Current limitations
 
-The generator uses simple independent distributions and a constrained rescheduling rule; it is not calibrated to a real center. It has no variable duration, seasonality, room-specific downtime or real demand data. Availability is assumed to be known at the snapshot. The application is local and single-user; its forecasts are retrospective examples, with no live ingestion, automated outreach or decision automation. Simulation, optimization, laboratory and conversational features are later candidates, not part of this MVP.
+The appointment generator uses simple independent distributions and a constrained rescheduling rule; it is not calibrated to a real center. It has no variable duration, seasonality, room-specific downtime or real demand data. Availability is assumed to be known at the snapshot. The synthetic laboratory model does not estimate administrative delays or laboratory processing and assumes collection durations are known when deciding whether the additional position can begin work. The application is local and single-user; its forecasts are retrospective examples, with no live ingestion, automated outreach or decision automation. Optimization and conversational features are later candidates.

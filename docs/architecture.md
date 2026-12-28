@@ -6,6 +6,7 @@ ClinicOps AI is a local, synthetic-only outpatient operations demonstration. It 
 flowchart LR
     UI[React and TypeScript dashboard] -->|HTTP JSON via local Vite proxy| API[FastAPI API]
     API --> SERVICES[Generation, validation, analytics, forecasting]
+    API --> LAB[Synthetic laboratory event simulation]
     SERVICES --> PG[(PostgreSQL synthetic datasets)]
     CLI[Legacy reproducibility CLI] --> SERVICES
     CLI --> EXPORT[DuckDB, JSON and CSV exports]
@@ -15,4 +16,4 @@ The React/TypeScript dashboard requests operational data through versioned API r
 
 The API exposes dataset creation/reuse, metadata, daily metrics, forecasts and evaluation. It validates parameters, bounds dataset creation, returns null for unavailable values and does not expose patient identifiers or arbitrary SQL. The localhost development setup is unauthenticated; access control and real data require a separate approved initiative. See [the API contract](design/spec002-api-contract.md), [database operations](design/postgres-operations.md), [synthetic data](design/synthetic-data.md) and [model evaluation](design/model-evaluation.md).
 
-The historical chart uses Apache ECharts, with a table alternative and reduced-motion support. Laboratory processes are not part of the implemented dashboard.
+The historical chart uses Apache ECharts, with a table alternative and reduced-motion support. The bounded laboratory comparison API runs isolated synthetic event simulations without writing laboratory datasets to PostgreSQL. The laboratory dashboard shows paired scenario results, modeled feasibility and administrative capacity trade-offs; see the [laboratory methodology](design/laboratory-methodology.md).
