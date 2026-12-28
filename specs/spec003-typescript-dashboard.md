@@ -2,11 +2,11 @@
 
 | Field | Value |
 | --- | --- |
-| **Status** | Implemented, awaiting local verification — approved 2026-12-23 |
+| **Status** | Done (2026-12-28) — approved 2026-12-23 |
 | **Date** | 2026-12-23 |
 | **Branch** | `spec/003-typescript-dashboard` |
-| **Depends on** | spec001 and spec002 — done locally; spec002 not yet pushed |
-| **Constitution** | Checks completed; local owner verification pending |
+| **Depends on** | spec001 and spec002 — done locally; spec002 included in the authorized push |
+| **Constitution** | Compliant; owner verified locally |
 
 ## Context and problem
 
@@ -60,16 +60,16 @@ A visual redesign can change how results are interpreted: preserve labels, units
 
 | Requirement | Tasks | Test/evidence | Commit |
 | --- | --- | --- | --- |
-| R1 | T1, T2, T6 | `frontend_api_boundary and seed42_filtered_parity` (browser, live isolated API) | — |
-| R2 | T1, T3, T6 | `existing_views_and_provenance and forecast_and_evaluation_parity` | — |
-| R3 | T1, T3, T6 | `frontend_api_boundary and seed42_filtered_parity`, `dataset_seed_change_and_reuse`, `unavailable_metrics_and_forecasts` | — |
-| R4 | T1, T3, T6 | `existing_views_and_provenance and forecast_and_evaluation_parity`, `unavailable_metrics_and_forecasts` | — |
-| R5 | T4, T6 | `language_settings_preserve_filters and light_and_responsive_layout`, `configured_english_build_default`; `tests/preferences.test.ts` | — |
-| R6 | T4, T6 | `language_settings_preserve_filters and light_and_responsive_layout`; manual screenshot | — |
-| R7 | T1, T5, T6 | `tests/chart.test.ts`, `chart_reduced_motion_and_table` | — |
-| R8 | T5, T6 | `chart_reduced_motion_and_table`, `accessible_dashboard_views`; `tests/chart.test.ts` | — |
-| R9 | T2, T3, T6 | `api_loading_and_errors`, `validation_and_connection_errors_are_localized` | — |
-| R10 | T2, T6 | `frontend_local_end_to_end` | — |
+| R1 | T1, T2, T6 | `frontend_api_boundary and seed42_filtered_parity` (browser, live isolated API) | 70280df |
+| R2 | T1, T3, T6 | `existing_views_and_provenance and forecast_and_evaluation_parity` | 70280df |
+| R3 | T1, T3, T6 | `frontend_api_boundary and seed42_filtered_parity`, `dataset_seed_change_and_reuse`, `unavailable_metrics_and_forecasts` | 70280df |
+| R4 | T1, T3, T6 | `existing_views_and_provenance and forecast_and_evaluation_parity`, `unavailable_metrics_and_forecasts` | 70280df |
+| R5 | T4, T6 | `language_settings_preserve_filters and light_and_responsive_layout`, `configured_english_build_default`; `tests/preferences.test.ts` | 70280df |
+| R6 | T4, T6 | `language_settings_preserve_filters and light_and_responsive_layout`; manual screenshot | 70280df |
+| R7 | T1, T5, T6 | `tests/chart.test.ts`, `chart_reduced_motion_and_table` | 70280df |
+| R8 | T5, T6 | `chart_reduced_motion_and_table`, `accessible_dashboard_views`; `tests/chart.test.ts` | 70280df |
+| R9 | T2, T3, T6 | `api_loading_and_errors`, `validation_and_connection_errors_are_localized` | 70280df |
+| R10 | T2, T6 | `frontend_local_end_to_end` | 70280df |
 
 ## Verification evidence
 
@@ -78,7 +78,7 @@ A visual redesign can change how results are interpreted: preserve labels, units
 - Backend: `.venv/bin/pytest -q` → `44 passed in 159.42s`; Ruff lint/format and mypy checks passed.
 - Frontend: `npm run lint`, `npm run format:check`, `npm run typecheck`, and `npm run build` passed; `npm test` → `Test Files 3 passed (3)`, `Tests 8 passed (8)`.
 - Isolated browser integration: `npm run test:e2e` → `11 passed (56.1s)`. The suite starts its own PostgreSQL, API and frontend; checks include API parity, all four views, seed reuse, both languages, English build default, responsive layout, error states, reduced motion and automated accessibility scans. The evaluation sample-size assertions were subsequently added; `npx playwright test -g existing_views_and_provenance` → `1 passed (11.5s)`.
-- Visual review: Spanish desktop screenshot in `docs/media/dashboard-es.png`; 320px mobile checked for horizontal page overflow. Owner review is pending.
+- Visual review: Spanish desktop screenshot in `docs/media/dashboard-es.png`; 320px mobile checked for horizontal page overflow. Owner approved local review on 2026-12-28.
 - SDD validator: `python3 /home/fdipietro/.agents/skills/sdd-status/scripts/spec_check.py .` completed with three non-blocking warnings: its Spanish header check expects `Estado`, while all three project specifications use the English `Status` field.
 - Counts and rates are synthetic; these checks establish implementation behavior for exercised cases, not real-world effectiveness or regulatory compliance.
 
