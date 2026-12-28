@@ -2,11 +2,11 @@
 
 | Field | Value |
 | --- | --- |
-| **Status** | Implemented, awaiting local verification — approved 2026-12-28 |
+| **Status** | Done (2026-12-28) — approved 2026-12-28 |
 | **Date** | 2026-12-28 |
-| **Branch** | `spec/004-laboratory-collection-waiting` (proposed) |
+| **Branch** | `spec/004-laboratory-collection-waiting` |
 | **Depends on** | spec001–spec003 |
-| **Constitution** | Checks completed; local owner verification pending |
+| **Constitution** | Compliant; owner reviewed locally |
 
 ## Context and problem
 
@@ -48,12 +48,12 @@ Appointment priority can cause long walk-in waits, including starvation under su
 
 | Requirement | Tasks | Planned test/evidence | Commit |
 | --- | --- | --- | --- |
-| R1 | T1, T2, T3, T5 | `test_lab_reproducibility` | — |
-| R2 | T1, T2, T5 | `test_lab_queue_policy` | — |
-| R3 | T1, T2, T5 | `test_lab_wait_metrics` | — |
-| R4 | T1, T3, T5 | `test_lab_scenario_feasibility` | — |
-| R5 | T3, T5 | `test_lab_paired_comparison` | — |
-| R6 | T4, T5 | `test_lab_api_contract`, `lab_dashboard_parity` | — |
+| R1 | T1, T2, T3, T5 | `test_lab_reproducibility` | 4ab34d6 |
+| R2 | T1, T2, T5 | `test_lab_queue_policy` | 4ab34d6 |
+| R3 | T1, T2, T5 | `test_lab_wait_metrics` | 4ab34d6 |
+| R4 | T1, T3, T5 | `test_lab_scenario_feasibility` | 4ab34d6 |
+| R5 | T3, T5 | `test_lab_paired_comparison` | 4ab34d6 |
+| R6 | T4, T5 | `test_lab_api_contract`, `lab_dashboard_parity` | 4ab34d6 |
 
 ## Verification evidence
 
@@ -69,7 +69,7 @@ Appointment priority can cause long walk-in waits, including starvation under su
 
 - **2026-12-28 — Owner decisions:** Appointment and walk-in arrivals share one queue; priority, inclusive 15-minute grace, registration-to-start wait, separate median and p90, two-hour historical peak window, administrative reassignment, full-window qualification/availability and usual-staff overtime were selected during discovery.
 - **2026-12-28 — Recommended defaults for review:** Following the owner's instruction to proceed with recommended choices, late appointments retain their original reporting group, the synthetic center operates Monday–Friday 08:00–16:00, and the additional experimental conventions above are proposed. These are assumptions for this specification, not observations. Exact demand and service distributions remain an implementation documentation task and must be configurable; material changes require an amendment.
-- **Q1 — Owner:** Review this scope, the fictional defaults, event rules, feasibility limitations and acceptance criteria during implementation as necessary.
+- **Q1 — Resolved:** The owner approved the specification and reviewed the local result.
 
 ### Approved amendment — decision summary cards (2026-12-28)
 
@@ -84,10 +84,10 @@ The owner requested a concise, contemporary summary above the existing laborator
 
 **Tasks completed:** (1) Added response-based, localized summary cards and responsive styles → A1–A4; (2) added browser checks and ran the applicable frontend suite → A1–A4; (3) updated this evidence and the README → A1–A4. This amendment adds no new persistence, endpoint, data source, predictive model or agent.
 
-**Evidence:** On 2026-12-28, `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test` (8 passed) and `npm run build` passed. `npm run test:e2e` → `14 passed (1.1m)`, including `lab_decision_summary` for directional, zero and unavailable values, mobile width, accessibility, language and error/loading states, and `lab_dashboard_parity` against the live synthetic API including infeasibility. The local UI was visually inspected. The backend was unchanged by this amendment; the previous 50-test backend run is recorded above. Owner review remains pending.
+**Evidence:** On 2026-12-28, `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test` (8 passed) and `npm run build` passed. `npm run test:e2e` → `14 passed (1.1m)`, including `lab_decision_summary` for directional, zero and unavailable values, mobile width, accessibility, language and error/loading states, and `lab_dashboard_parity` against the live synthetic API including infeasibility. The local UI was visually inspected. The backend was unchanged by this amendment; the previous 50-test backend run is recorded above. Owner reviewed the local result on 2026-12-28.
 
 **2026-12-28 — Visual refinement:** Following owner feedback that the laboratory view felt unfinished, refine spacing, visual hierarchy, grouping, responsive layout and table readability within the approved A1–A4 presentation scope. Keep the same data, simulation semantics, accessibility, language support and workflows. Verify the existing browser parity/accessibility tests and inspect desktop and mobile layouts.
 
-**Visual refinement verification:** On 2026-12-28, frontend lint, typecheck, unit tests (`8 passed`), build and formatting check passed; `npm run test:e2e` → `14 passed (1.1m)`, including laboratory parity and accessibility scans. Desktop at 1440px and mobile at 375px were visually inspected, with no horizontal page overflow observed. No backend calculations were changed. Owner review remains pending.
+**Visual refinement verification:** On 2026-12-28, frontend lint, typecheck, unit tests (`8 passed`), build and formatting check passed; `npm run test:e2e` → `14 passed (1.1m)`, including laboratory parity and accessibility scans. Desktop at 1440px and mobile at 375px were visually inspected, with no horizontal page overflow observed. No backend calculations were changed. Owner reviewed the local result on 2026-12-28.
 
 **Pre-closure verification (2026-12-28):** `.venv/bin/pytest -q` → `50 passed, 1 warning in 166.63s`; Ruff lint/format and mypy passed. Frontend lint, formatting, typecheck, unit tests (8 passed), build and browser suite (`14 passed (1.7m)`) passed. The SDD validator reported only the known non-blocking English-header warnings. The owner reviewed the local result.
