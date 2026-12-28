@@ -224,3 +224,9 @@ __marimo__/
 
 # Generated synthetic demonstration artifacts
 demo-output/
+
+# Frontend build and browser-test artifacts
+frontend/node_modules/
+frontend/*.tsbuildinfo
+frontend/playwright-report/
+frontend/test-results/

@@ -1,0 +1,60 @@
+{
+  "dataset": {
+    "dataset_id": "33c0c93c-951a-54a1-ada1-4d7627dcb280",
+    "origin": "synthetic",
+    "generator_version": "0.2.0",
+    "config": {
+      "start_date": "2024-01-01",
+      "end_date": "2025-06-30",
+      "seed": 42,
+      "booking_probability": 0.72,
+      "no_show_probability": 0.12,
+      "cancellation_probability": 0.08,
+      "absence_probability": 0.03,
+      "reschedule_probability": 0.03
+    }
+  },
+  "units": {
+    "prediction": "appointments",
+    "interval": "appointments"
+  },
+  "rows": [
+    {
+      "date": "2025-04-01",
+      "specialty": "Cardiology",
+      "booked": 14,
+      "prediction": 1.74950966657327,
+      "lower": 0.24992995236761,
+      "upper": 3.124964976183805,
+      "reason": null
+    },
+    {
+      "date": "2025-04-01",
+      "specialty": "Dermatology",
+      "booked": 19,
+      "prediction": 2.488664987405541,
+      "lower": 0.916876574307305,
+      "upper": 4.392947103274559,
+      "reason": null
+    },
+    {
+      "date": "2025-04-01",
+      "specialty": "General medicine",
+      "booked": 18,
+      "prediction": 2.272778402699662,
+      "lower": 0.757592800899887,
+      "upper": 3.470219347581552,
+      "reason": null
+    },
+    {
+      "date": "2025-04-01",
+      "specialty": "Pediatrics",
+      "booked": 13,
+      "prediction": 1.611570247933884,
+      "lower": 0.161157024793388,
+      "upper": 3.75206611570248,
+      "reason": null
+    }
+  ],
+  "cutoff": "2025-03-31T12:00:00-03:00"
+}

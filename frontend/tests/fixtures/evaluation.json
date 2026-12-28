@@ -1,0 +1,79 @@
+{
+  "dataset": {
+    "dataset_id": "33c0c93c-951a-54a1-ada1-4d7627dcb280",
+    "origin": "synthetic",
+    "generator_version": "0.2.0",
+    "config": {
+      "start_date": "2024-01-01",
+      "end_date": "2025-06-30",
+      "seed": 42,
+      "booking_probability": 0.72,
+      "no_show_probability": 0.12,
+      "cancellation_probability": 0.08,
+      "absence_probability": 0.03,
+      "reschedule_probability": 0.03
+    }
+  },
+  "units": {
+    "mae": "appointments_per_specialty_day",
+    "coverage": "fraction",
+    "interval_width": "appointments"
+  },
+  "rows": [
+    {
+      "specialty": "Cardiology",
+      "specialty_days": 65,
+      "bookings": 880,
+      "baseline_mae": 1.01921244908076,
+      "alternative_mae": 1.018565330100704,
+      "signed_error": 0.061064292949975,
+      "interval_days": 65,
+      "coverage": 0.769230769230769,
+      "interval_width": 2.811591266676725,
+      "canceled": 41,
+      "rescheduled": 2
+    },
+    {
+      "specialty": "Dermatology",
+      "specialty_days": 64,
+      "bookings": 897,
+      "baseline_mae": 0.978982997481108,
+      "alternative_mae": 0.971911062611234,
+      "signed_error": -0.070450251889169,
+      "interval_days": 64,
+      "coverage": 0.828125,
+      "interval_width": 3.418765743073048,
+      "canceled": 51,
+      "rescheduled": 4
+    },
+    {
+      "specialty": "General medicine",
+      "specialty_days": 65,
+      "bookings": 885,
+      "baseline_mae": 0.893315739378732,
+      "alternative_mae": 0.893379900699802,
+      "signed_error": -0.188539413342563,
+      "interval_days": 65,
+      "coverage": 0.692307692307692,
+      "interval_width": 2.642694903521675,
+      "canceled": 44,
+      "rescheduled": 4
+    },
+    {
+      "specialty": "Pediatrics",
+      "specialty_days": 65,
+      "bookings": 879,
+      "baseline_mae": 1.103750794659885,
+      "alternative_mae": 1.120498506392799,
+      "signed_error": -0.292816274634456,
+      "interval_days": 65,
+      "coverage": 0.815384615384615,
+      "interval_width": 3.547043865225683,
+      "canceled": 34,
+      "rescheduled": 3
+    }
+  ],
+  "selected_model": "baseline",
+  "training_end_exclusive": "2025-01-01",
+  "calibration_end_exclusive": "2025-04-01"
+}
