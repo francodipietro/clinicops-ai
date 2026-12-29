@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| **Status** | Implemented and locally verified; awaiting closure — 2026-12-29 |
+| **Status** | Done — 2026-12-29 |
 | **Date** | 2026-12-29 |
 | **Branch** | `spec/006-specialty-booking-forecast` |
 | **Depends on** | spec001–spec003 |
@@ -56,13 +56,13 @@ A booking series cannot measure suppressed demand, rejected requests or potentia
 
 | Requirement | Tasks | Planned test/evidence | Commit |
 | --- | --- | --- | --- |
-| R1 | T1, T2, T5 | `test_weekly_booking_target` | — |
-| R2 | T1, T2, T5 | `test_booking_forecast_asof` | — |
-| R3 | T3, T5 | `test_forecast_baselines` | — |
-| R4 | T3, T5 | `test_temporal_forecast_evaluation` | — |
-| R5 | T3, T5 | `test_booking_forecast_intervals` | — |
-| R6 | T4, T5 | `test_booking_forecast_api`, `weekly_forecast_dashboard` | — |
-| R7 | T2–T5 | `test_booking_forecast_reproducibility` | — |
+| R1 | T1, T2, T5 | `test_weekly_booking_target` | b861d55 |
+| R2 | T1, T2, T5 | `test_booking_forecast_asof` | b861d55 |
+| R3 | T3, T5 | `test_forecast_baselines` | b861d55 |
+| R4 | T3, T5 | `test_temporal_forecast_evaluation` | b861d55 |
+| R5 | T3, T5 | `test_booking_forecast_intervals` | b861d55 |
+| R6 | T4, T5 | `test_booking_forecast_api`, `weekly_forecast_dashboard` | b861d55 |
+| R7 | T2–T5 | `test_booking_forecast_reproducibility` | b861d55 |
 
 ## Verification evidence
 
@@ -76,7 +76,7 @@ On 2026-12-29, on the uncommitted implementation tree based on `4a7446a`:
 - SDD validator exited successfully without strict mode. It warns that all six English-language specs use `Status` rather than the validator's expected `Estado` header; the warning is nonblocking and reflects the repository's English-artifact convention.
 - Closure verification on 2026-12-29: backend `pytest -q` passed 64 tests in 168.92 seconds with the same deprecation warning; frontend Playwright passed 18 tests, and lint, format, type checking, 10 unit tests and build passed.
 
-On 2026-12-29, the owner reported that the implemented functionality works during local review. No commit, merge or push has been made for this specification.
+On 2026-12-29, the owner reported that the implemented functionality works during local review and authorized closure. Implementation commit: `b861d55`; merge: `36dd2ac`.
 
 ## Amendments and open questions
 

@@ -9,4 +9,4 @@ Statuses follow the SDD workflow: Draft → Approved → In implementation → I
 | [spec003](spec003-typescript-dashboard.md) | TypeScript dashboard with Apache ECharts | Done (2026-12-28) | spec002 (done) | `spec/003-typescript-dashboard` | 70280df; merge a8493d2 |
 | [spec004](spec004-laboratory-collection-waiting.md) | Laboratory sample-collection waiting | Done (2026-12-28) | spec003 | `spec/004-laboratory-collection-waiting` | 4ab34d6; merge 0ecc60d |
 | [spec005](spec005-laboratory-turnaround.md) | Laboratory processing and result availability | Done (2026-12-29) | spec004 | `spec/005-laboratory-turnaround` | 8dd4367; merge a103257 |
-| [spec006](spec006-specialty-booking-forecast.md) | Specialty appointment-volume forecasting | Implemented and locally verified; awaiting closure | spec003 | `spec/006-specialty-booking-forecast` | — |
+| [spec006](spec006-specialty-booking-forecast.md) | Specialty appointment-volume forecasting | Done (2026-12-29) | spec003 | `spec/006-specialty-booking-forecast` | b861d55; merge 36dd2ac |
