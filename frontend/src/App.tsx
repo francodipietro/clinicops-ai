@@ -37,6 +37,7 @@ const Chart = lazy(() =>
 import { messages, type Language } from "./i18n";
 import { resolveLanguage } from "./preferences";
 import { Laboratory } from "./Laboratory";
+import { Turnaround } from "./Turnaround";
 
 type View =
   "overview" | "planning" | "evaluation" | "assumptions" | "laboratory";
@@ -255,6 +256,9 @@ export function App() {
   const [lang, setLang] = useState<Language>(initialLanguage);
   const t = messages[lang];
   const [view, setView] = useState<View>("overview");
+  const [labSection, setLabSection] = useState<"collection" | "turnaround">(
+    "collection",
+  );
   const [seed, setSeed] = useState(42);
   const [seedDraft, setSeedDraft] = useState("42");
   const [seedError, setSeedError] = useState(false);
@@ -471,9 +475,13 @@ export function App() {
           ? t.evalTitle
           : view === "assumptions"
             ? t.assumptionsTitle
-            : lang === "es"
-              ? "Espera en laboratorio"
-              : "Laboratory waiting";
+            : labSection === "turnaround"
+              ? lang === "es"
+                ? "Procesamiento de laboratorio"
+                : "Laboratory processing"
+              : lang === "es"
+                ? "Espera en laboratorio"
+                : "Laboratory waiting";
   const pageSubtitle =
     view === "overview"
       ? t.subtitle
@@ -579,7 +587,42 @@ export function App() {
               }
             >
               <div className="workspace-content">
-                {view === "laboratory" && <Laboratory lang={lang} />}
+                {view === "laboratory" && (
+                  <>
+                    <nav
+                      className="lab-sections"
+                      aria-label={
+                        lang === "es"
+                          ? "Áreas de laboratorio"
+                          : "Laboratory areas"
+                      }
+                    >
+                      <button
+                        type="button"
+                        aria-pressed={labSection === "collection"}
+                        onClick={() => setLabSection("collection")}
+                      >
+                        {lang === "es"
+                          ? "Toma de muestras"
+                          : "Sample collection"}
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={labSection === "turnaround"}
+                        onClick={() => setLabSection("turnaround")}
+                      >
+                        {lang === "es"
+                          ? "Procesamiento y resultados"
+                          : "Processing and results"}
+                      </button>
+                    </nav>
+                    {labSection === "collection" ? (
+                      <Laboratory lang={lang} />
+                    ) : (
+                      <Turnaround lang={lang} />
+                    )}
+                  </>
+                )}
                 {view !== "laboratory" && errorText && (
                   <div className="alert" role="alert">
                     <span>{errorText}</span>

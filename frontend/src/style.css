@@ -1152,6 +1152,39 @@ th {
   grid-template-columns: minmax(0, 1fr);
 }
 
+.lab-sections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+.lab-sections button {
+  border: 1px solid #d9e8dd;
+  border-radius: 9px;
+  padding: 9px 14px;
+  background: #fff;
+  color: #36584a;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.lab-sections button[aria-pressed="true"] {
+  background: #e7f3ea;
+  border-color: #bcdcc7;
+  color: #195b3e;
+}
+.lab-sections button:hover {
+  border-color: #79ab8a;
+}
+.lab-table-hint {
+  display: none;
+}
+@media (max-width: 700px) {
+  .lab-table-hint {
+    display: block;
+  }
+}
+
 .lab-insights {
   margin: 26px 0 30px;
 }

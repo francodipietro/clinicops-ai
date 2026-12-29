@@ -682,3 +682,131 @@ test("lab_decision_summary", async ({ page }) => {
   await expect(page.getByRole("alert")).toBeVisible();
   await expect(cards).toHaveCount(0);
 });
+
+// spec005:R7 — real API results, scenario feasibility, responsive accessibility and language.
+test("turnaround_dashboard_parity", async ({ page, request }) => {
+  await page.setViewportSize({ width: 320, height: 850 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Laboratorio", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Procesamiento y resultados" })
+    .focus();
+  await page.keyboard.press("Enter");
+  await page.getByLabel("Días calendario", { exact: true }).fill("3");
+  await page.getByLabel("Simulaciones", { exact: true }).fill("2");
+  const payload = {
+    seed: 42,
+    start_date: "2025-04-01",
+    days: 3,
+    replications: 2,
+    courier_available: true,
+  };
+  const expected = await (
+    await request.post("/api/v1/laboratory/turnaround-comparisons", {
+      data: payload,
+    })
+  ).json();
+  await page.getByRole("button", { name: "Comparar retiros" }).click();
+  await expect(
+    page
+      .getByText("Factible bajo los supuestos del modelo", { exact: true })
+      .first(),
+  ).toBeVisible();
+  const referred = page
+    .getByRole("row")
+    .filter({ hasText: "Derivados · mediana (h)" });
+  await expect(referred.locator("td").nth(0)).toContainText(
+    count(expected.metrics.referred_median.baseline.mean),
+  );
+  const pending = page
+    .getByRole("row")
+    .filter({ hasText: "Derivados · pendientes al corte" });
+  await expect(pending.locator("td").nth(0)).toContainText(
+    count(expected.metrics.referred_censored.baseline.mean),
+  );
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  await page
+    .getByLabel("Mensajero disponible para el retiro adicional")
+    .uncheck();
+  await expect(
+    page.getByRole("heading", { name: "Detalle de la comparación" }),
+  ).toHaveCount(0);
+  await page.getByRole("button", { name: "Comparar retiros" }).click();
+  await expect(
+    page
+      .getByText("No factible: falta disponibilidad del mensajero", {
+        exact: true,
+      })
+      .first(),
+  ).toBeVisible();
+  await expect(referred.locator("td").nth(1)).toHaveText("No disponible");
+  await page.getByRole("button", { name: "Configuración" }).click();
+  await page.getByRole("menuitemradio", { name: "English" }).click();
+  await expect(
+    page
+      .getByText("Infeasible: courier is not available", { exact: true })
+      .first(),
+  ).toBeVisible();
+  await expect(
+    page
+      .getByRole("row")
+      .filter({ hasText: "Referred · median (h)" })
+      .locator("td")
+      .nth(1),
+  ).toHaveText("Unavailable");
+});
+
+// spec005:R7 — missing values and pending/error states never present stale results.
+test("turnaround_empty_and_errors", async ({ page, request }) => {
+  const body = {
+    seed: 42,
+    start_date: "2025-04-05",
+    days: 2,
+    replications: 1,
+    courier_available: true,
+  };
+  const empty = await (
+    await request.post("/api/v1/laboratory/turnaround-comparisons", {
+      data: body,
+    })
+  ).json();
+  await page.goto("/");
+  await page.getByRole("button", { name: "Laboratorio", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Procesamiento y resultados" })
+    .click();
+  await page.getByLabel("Inicio de la cohorte").fill(body.start_date);
+  await page.getByLabel("Días calendario").fill("2");
+  await page.getByLabel("Simulaciones", { exact: true }).fill("1");
+  let failure = false;
+  await page.route(
+    "**/api/v1/laboratory/turnaround-comparisons",
+    async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      return failure
+        ? route.abort()
+        : route.fulfill({ status: 200, json: empty });
+    },
+  );
+  await page.getByRole("button", { name: "Comparar retiros" }).click();
+  await expect(page.getByRole("status")).toContainText("Simulando");
+  const row = page
+    .getByRole("row")
+    .filter({ hasText: "Internos · mediana (h)" });
+  await expect(row.locator("td").first()).toHaveText("No disponible");
+  failure = true;
+  await page.getByRole("button", { name: "Comparar retiros" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Detalle de la comparación" }),
+  ).toHaveCount(0);
+  await expect(page.getByRole("status")).toContainText("Simulando");
+  await expect(page.getByRole("alert")).toContainText("No se pudo calcular");
+  await expect(
+    page.getByRole("heading", { name: "Detalle de la comparación" }),
+  ).toHaveCount(0);
+});

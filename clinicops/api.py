@@ -11,7 +11,7 @@ from fastapi import FastAPI, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, ConfigDict, Field, StrictInt
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from clinicops.analytics import daily_metrics
@@ -19,6 +19,7 @@ from clinicops.forecast import evaluate, forecast_for_date
 from clinicops.laboratory import LabConfig, compare
 from clinicops.store import DatasetLimitReached, connect, create_or_reuse, read_dataset
 from clinicops.synthetic import SPECIALTIES, TIMEZONE
+from clinicops.turnaround import TurnaroundConfig, compare_turnaround
 
 ERROR_SCHEMA = {
     "description": "A documented request or service error.",
@@ -71,6 +72,39 @@ class LaboratoryRequest(BaseModel):
     replications: StrictInt = Field(default=30, ge=1, le=30)
     qualified: bool = True
     available: bool = True
+
+
+class TurnaroundRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    seed: StrictInt = Field(default=42, ge=0, le=2147483647)
+    start_date: date = Field(default=date(2025, 4, 1), ge=date(1900, 1, 29), le=date(2099, 12, 1))
+    days: StrictInt = Field(default=30, ge=1, le=30)
+    replications: StrictInt = Field(default=30, ge=1, le=30)
+    courier_available: StrictBool = True
+
+
+class TurnaroundStatistics(BaseModel):
+    count: int
+    mean: float | None
+    p05: float | None
+    p95: float | None
+
+
+class TurnaroundMetric(BaseModel):
+    baseline: TurnaroundStatistics
+    alternative: TurnaroundStatistics
+    difference: TurnaroundStatistics
+
+
+class TurnaroundResponse(BaseModel):
+    origin: Literal["synthetic"]
+    version: str
+    collection_version: str
+    config: dict
+    cohort_end_exclusive: date
+    followup_end_exclusive: date
+    feasible: bool
+    metrics: dict[str, TurnaroundMetric]
 
 
 class GenerationConfiguration(BaseModel):
@@ -316,6 +350,13 @@ def laboratory_comparison(body: LaboratoryRequest, request: Request):
     """Run a bounded, isolated comparison of synthetic laboratory queues."""
     _params(request, set())
     return compare(LabConfig(**body.model_dump()))
+
+
+@app.post("/api/v1/laboratory/turnaround-comparisons", response_model=TurnaroundResponse)
+def laboratory_turnaround(body: TurnaroundRequest, request: Request):
+    """Run a bounded, paired synthetic result-availability comparison."""
+    _params(request, set())
+    return compare_turnaround(TurnaroundConfig(**body.model_dump()))
 
 
 @app.post(
