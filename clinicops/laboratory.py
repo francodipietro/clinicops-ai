@@ -175,6 +175,19 @@ def simulate_day(arrivals: list[Arrival], window: tuple[int, int] | None = None)
     }
 
 
+def baseline_collection_events(cfg: LabConfig, rng: np.random.Generator):
+    """Yield usual-capacity synthetic collection events with their local calendar day.
+
+    The caller supplies one spec004 replication stream. This adapter neither persists
+    events nor changes the aggregate comparison API.
+    """
+    for offset in range(cfg.days):
+        day = cfg.start_date + timedelta(days=offset)
+        if day.weekday() < 5:
+            for event in simulate_day(_day(rng, day, cfg))["events"]:
+                yield day, event
+
+
 def _quantile(values: list[float], q: float) -> float | None:
     return float(np.quantile(values, q, method="linear")) if values else None
 
