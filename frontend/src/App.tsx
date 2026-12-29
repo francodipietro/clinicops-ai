@@ -11,6 +11,7 @@ import {
 import {
   Activity,
   CalendarDays,
+  CalendarRange,
   Check,
   ChevronDown,
   CircleHelp,
@@ -38,9 +39,15 @@ import { messages, type Language } from "./i18n";
 import { resolveLanguage } from "./preferences";
 import { Laboratory } from "./Laboratory";
 import { Turnaround } from "./Turnaround";
+import { WeeklyForecast } from "./WeeklyForecast";
 
 type View =
-  "overview" | "planning" | "evaluation" | "assumptions" | "laboratory";
+  | "overview"
+  | "planning"
+  | "evaluation"
+  | "assumptions"
+  | "laboratory"
+  | "weekly";
 type ErrorCode = keyof typeof messages.es;
 const views: View[] = [
   "overview",
@@ -48,6 +55,7 @@ const views: View[] = [
   "evaluation",
   "assumptions",
   "laboratory",
+  "weekly",
 ];
 const initialLanguage = (): Language =>
   resolveLanguage(
@@ -465,6 +473,7 @@ export function App() {
     t.evaluationNav,
     t.assumptionsNav,
     lang === "es" ? "Laboratorio" : "Laboratory",
+    lang === "es" ? "Turnos semanales" : "Weekly bookings",
   ];
   const pageTitle =
     view === "overview"
@@ -475,13 +484,17 @@ export function App() {
           ? t.evalTitle
           : view === "assumptions"
             ? t.assumptionsTitle
-            : labSection === "turnaround"
+            : view === "weekly"
               ? lang === "es"
-                ? "Procesamiento de laboratorio"
-                : "Laboratory processing"
-              : lang === "es"
-                ? "Espera en laboratorio"
-                : "Laboratory waiting";
+                ? "Pronóstico semanal"
+                : "Weekly forecast"
+              : labSection === "turnaround"
+                ? lang === "es"
+                  ? "Procesamiento de laboratorio"
+                  : "Laboratory processing"
+                : lang === "es"
+                  ? "Espera en laboratorio"
+                  : "Laboratory waiting";
   const pageSubtitle =
     view === "overview"
       ? t.subtitle
@@ -491,9 +504,13 @@ export function App() {
           ? t.evalSub
           : view === "assumptions"
             ? t.assumptionsSub
-            : lang === "es"
-              ? "Comparación de escenarios sintéticos."
-              : "Synthetic scenario comparison.";
+            : view === "weekly"
+              ? lang === "es"
+                ? "Estimaciones retrospectivas por especialidad."
+                : "Retrospective estimates by specialty."
+              : lang === "es"
+                ? "Comparación de escenarios sintéticos."
+                : "Synthetic scenario comparison.";
 
   return (
     <div className="app-shell">
@@ -528,6 +545,7 @@ export function App() {
                 Activity,
                 CircleHelp,
                 FlaskConical,
+                CalendarRange,
               ][i];
               return (
                 <button
@@ -583,7 +601,9 @@ export function App() {
             </div>
             <div
               className={
-                view === "laboratory" ? "workspace lab-workspace" : "workspace"
+                view === "laboratory" || view === "weekly"
+                  ? "workspace lab-workspace"
+                  : "workspace"
               }
             >
               <div className="workspace-content">
@@ -721,6 +741,12 @@ export function App() {
                           )
                         )}
                       </>
+                    )}
+                    {view === "weekly" && (
+                      <WeeklyForecast
+                        datasetId={dataset.dataset.dataset_id}
+                        lang={lang}
+                      />
                     )}
                     {view === "planning" && (
                       <Panel
@@ -872,7 +898,7 @@ export function App() {
                   </>
                 )}
               </div>
-              {view !== "laboratory" && (
+              {view !== "laboratory" && view !== "weekly" && (
                 <aside className="filters" aria-label={t.filters}>
                   <div className="filters-head">
                     <div>

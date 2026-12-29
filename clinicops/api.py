@@ -20,6 +20,7 @@ from clinicops.laboratory import LabConfig, compare
 from clinicops.store import DatasetLimitReached, connect, create_or_reuse, read_dataset
 from clinicops.synthetic import SPECIALTIES, TIMEZONE
 from clinicops.turnaround import TurnaroundConfig, compare_turnaround
+from clinicops.weekly_forecast import evaluate_weekly
 
 ERROR_SCHEMA = {
     "description": "A documented request or service error.",
@@ -214,6 +215,53 @@ class EvaluationResponse(BaseModel):
     calibration_end_exclusive: date
 
 
+class WeeklyErrorStatistics(BaseModel):
+    count: int
+    mae: float | None
+    signed_error: float | None
+
+
+class WeeklyForecastRow(BaseModel):
+    week_start: date
+    week_end: date
+    issue: datetime
+    specialty: str
+    booked_at_issue: int
+    observed: int
+    baseline: float | None
+    alternative: float | None
+    prediction: float | None
+    lower: float | None
+    upper: float | None
+    fallback: bool
+    reason: str | None
+    interval_reason: str | None
+
+
+class WeeklyEvaluationRow(BaseModel):
+    specialty: str
+    training_weeks: int
+    calibration_weeks: int
+    baseline: WeeklyErrorStatistics
+    alternative: WeeklyErrorStatistics
+    selected: WeeklyErrorStatistics
+    interval_count: int
+    coverage: float | None
+    mean_width: float | None
+
+
+class WeeklyForecastResponse(BaseModel):
+    dataset: Provenance
+    model_version: str
+    forecast_config: dict = Field(alias="model_config")
+    selected_model: Literal["baseline", "alternative"]
+    selection_count: int
+    selection_baseline_mae: float | None
+    selection_alternative_mae: float | None
+    rows: list[WeeklyForecastRow]
+    evaluation: list[WeeklyEvaluationRow]
+
+
 class APIProblem(Exception):
     def __init__(self, status: int, code: str, message: str):
         self.status, self.code, self.message = status, code, message
@@ -381,6 +429,15 @@ def create_dataset(body: SeedRequest, request: Request, response: Response):
 def get_dataset(dataset_id: UUID, request: Request):
     _params(request, set())
     return _dataset_response(_dataset(dataset_id))
+
+
+@app.get(
+    "/api/v1/datasets/{dataset_id}/weekly-booking-forecasts", response_model=WeeklyForecastResponse
+)
+def weekly_booking_forecasts(dataset_id: UUID, request: Request):
+    """Retrospective, bounded weekly forecasts with an untouched temporal test."""
+    _params(request, set())
+    return evaluate_weekly(_dataset(dataset_id))
 
 
 @app.get("/api/v1/datasets/{dataset_id}/metrics", response_model=MetricsResponse)

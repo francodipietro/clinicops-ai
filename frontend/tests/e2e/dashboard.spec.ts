@@ -810,3 +810,131 @@ test("turnaround_empty_and_errors", async ({ page, request }) => {
     page.getByRole("heading", { name: "Detalle de la comparación" }),
   ).toHaveCount(0);
 });
+
+// spec006:R6,R7 — weekly dashboard uses the API and preserves filters across languages.
+test("weekly_forecast_dashboard", async ({ page, request }) => {
+  await page.setViewportSize({ width: 320, height: 850 });
+  const requests: string[] = [];
+  page.on("request", (r) => requests.push(r.url()));
+  await page.goto("/");
+  const nav = page.getByRole("button", {
+    name: "Turnos semanales",
+    exact: true,
+  });
+  await nav.focus();
+  await page.keyboard.press("Enter");
+  const d = await (
+    await request.post("/api/v1/datasets", { data: { seed: 42 } })
+  ).json();
+  const result = await (
+    await request.get(
+      `/api/v1/datasets/${d.dataset.dataset_id}/weekly-booking-forecasts`,
+    )
+  ).json();
+  await expect(
+    page.getByText("Datos sintéticos. Se pronostican turnos registrados", {
+      exact: false,
+    }),
+  ).toBeVisible();
+  const first = result.rows[0];
+  await expect(
+    page.locator(".weekly-panel .lab-insight-card").nth(1),
+  ).toContainText(count(first.booked_at_issue));
+  await expect(
+    page.locator(".weekly-panel .lab-insight-card").nth(2),
+  ).toContainText(count(first.prediction));
+  await expect(
+    page.locator(".weekly-panel .lab-insight-card").nth(3),
+  ).toContainText(count(first.lower));
+  await expect(
+    page.getByRole("img", { name: /Serie semanal de turnos observados/ }),
+  ).toBeVisible();
+  await page.getByText("Ver datos del gráfico").click();
+  const chartRow = page.locator(".weekly-panel .chart-data tbody tr").first();
+  await expect(chartRow.locator("td").first()).toHaveText(
+    count(first.observed),
+  );
+  await expect(chartRow.locator("td").nth(1)).toHaveText(
+    count(first.prediction),
+  );
+  await page
+    .getByRole("combobox", { name: "Especialidad", exact: true })
+    .selectOption("Cardiology");
+  await page
+    .getByRole("combobox", { name: "Semana pronosticada", exact: true })
+    .selectOption("2025-04-07");
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  expect(
+    requests.some((url) => url.includes("/weekly-booking-forecasts")),
+  ).toBe(true);
+  await page.getByRole("button", { name: "Configuración" }).click();
+  await page.getByRole("menuitemradio", { name: "English" }).click();
+  await expect(
+    page.getByRole("combobox", { name: "Specialty", exact: true }),
+  ).toHaveValue("Cardiology");
+  await expect(
+    page.getByRole("combobox", { name: "Forecast week", exact: true }),
+  ).toHaveValue("2025-04-07");
+  await expect(
+    page.getByText("not total demand", { exact: false }),
+  ).toBeVisible();
+});
+
+// spec006:R6 — pending, rejected and sparse responses must not display stale estimates.
+test("weekly_forecast_loading_and_unavailable", async ({ page, request }) => {
+  const d = await (
+    await request.post("/api/v1/datasets", { data: { seed: 42 } })
+  ).json();
+  const data = await (
+    await request.get(
+      `/api/v1/datasets/${d.dataset.dataset_id}/weekly-booking-forecasts`,
+    )
+  ).json();
+  let fail = true;
+  await page.route("**/weekly-booking-forecasts", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    if (fail)
+      return route.fulfill({
+        status: 503,
+        json: { error: { code: "database_unavailable", message: "offline" } },
+      });
+    data.rows[0] = {
+      ...data.rows[0],
+      prediction: null,
+      lower: null,
+      upper: null,
+      reason: "insufficient_history",
+      interval_reason: null,
+    };
+    return route.fulfill({ status: 200, json: data });
+  });
+  await page.goto("/");
+  await page
+    .getByRole("button", { name: "Turnos semanales", exact: true })
+    .click();
+  await expect(
+    page
+      .getByRole("status")
+      .filter({ hasText: "Calculando pronóstico semanal" }),
+  ).toBeVisible();
+  await expect(page.getByRole("alert")).toContainText(
+    "No se pudo obtener el pronóstico semanal",
+  );
+  await expect(page.locator(".weekly-panel .lab-insight-card")).toHaveCount(0);
+  fail = false;
+  await page.getByRole("button", { name: "Volver a intentar" }).click();
+  await expect(
+    page.locator(".weekly-panel .lab-insight-card").nth(2),
+  ).toContainText("No disponible");
+  await expect(
+    page.locator(".weekly-panel .lab-insight-card").nth(2),
+  ).toContainText("Historial insuficiente");
+  await expect(
+    page.locator(".weekly-panel .lab-insight-card").nth(3),
+  ).toContainText("No disponible");
+});
