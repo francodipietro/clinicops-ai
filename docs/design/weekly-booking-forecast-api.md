@@ -1,0 +1,7 @@
+# Weekly specialty booking forecast API
+
+`GET /api/v1/datasets/{dataset_id}/weekly-booking-forecasts` evaluates the existing synthetic dataset identified by UUID. No query parameters are accepted. The operation is read-only, bounded by the dataset and fixed evaluation periods, and exposes aggregates without patient identifiers. Invalid identifiers or parameters return validation errors; an unknown dataset returns the standard not-found response. See the live OpenAPI schema at `/docs` for the typed response.
+
+The response includes dataset provenance and seed, `model_version`, `model_config` (including split dates, cutoffs, thresholds, timezone and numerical-library versions), globally selected model and calibration comparison. `rows` contains a specialty and target week, issue time, active bookings known at issue, observed target, both candidate predictions, selected prediction and interval. Missing estimates are null with a reason; fallback is explicit. `evaluation` contains per-specialty training and calibration counts, candidate and selected test errors, and held-out interval count, coverage and mean width. Selection and interval calibration use only earlier data. See the [methodology](weekly-booking-forecast.md) for exact definitions and limitations.
+
+All results are synthetic, retrospective booked-volume estimates, not total or unmet demand, future staffing recommendations or evidence of real-world performance. Counts known at issue are context already reflected in the estimate and must not be added to it.

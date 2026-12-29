@@ -1558,3 +1558,19 @@ th {
     min-height: 0;
   }
 }
+.weekly-controls select {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  border: 1px solid #d2e2d7;
+  border-radius: 7px;
+  padding: 8px;
+  color: #244a38;
+  background: #fff;
+  font-size: 13px;
+}
+.weekly-issue {
+  font-size: 15px;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
